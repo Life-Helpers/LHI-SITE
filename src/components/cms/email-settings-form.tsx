@@ -8,6 +8,7 @@ import { saveEmailSettingsAction, savePopupAction, sendTestEmailAction, type Set
 import { buttonClass, Card, inputClass } from "@/components/cms/ui";
 
 const PROVIDERS = [
+  { id: "microsoft365", label: "Microsoft 365" },
   { id: "mailgun", label: "Mailgun" },
   { id: "resend", label: "Resend" },
   { id: "sendgrid", label: "SendGrid" },
@@ -42,7 +43,7 @@ export function EmailSettingsForm({
   status,
   live,
 }: {
-  initial: { enabled: boolean; provider: string; domain: string; region: string; from: string; replyTo: string };
+  initial: { enabled: boolean; provider: string; domain: string; region: string; tenantId: string; clientId: string; from: string; replyTo: string };
   keyHint: string;
   status: string;
   live: boolean;
@@ -54,6 +55,7 @@ export function EmailSettingsForm({
   const [pending, start] = useTransition();
   const set = (patch: Partial<typeof v>) => setV((cur) => ({ ...cur, ...patch }));
   const mailgun = v.provider === "mailgun";
+  const microsoft = v.provider === "microsoft365";
 
   const save = (extra: { removeKey?: boolean } = {}) =>
     start(async () => {
@@ -99,22 +101,35 @@ export function EmailSettingsForm({
           <span className="mt-1 block text-xs font-normal text-admin-muted">The domain you verified in Mailgun → Sending → Domains.</span>
         </label>
       )}
+      {microsoft && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">
+            Tenant ID
+            <input value={v.tenantId} onChange={(e) => set({ tenantId: e.target.value })} placeholder="Directory (tenant) ID" className={`${inputClass} mt-1.5`} />
+          </label>
+          <label className="block text-sm font-semibold">
+            Client ID
+            <input value={v.clientId} onChange={(e) => set({ clientId: e.target.value })} placeholder="Application (client) ID" className={`${inputClass} mt-1.5`} />
+          </label>
+          <span className="block text-xs font-normal text-admin-muted sm:col-span-2">From the app registration&apos;s Overview page in Microsoft Entra admin centre.</span>
+        </div>
+      )}
       <label className="block text-sm font-semibold">
-        <span className="inline-flex items-center gap-1.5"><KeyRound className="h-4 w-4" /> API key</span>
+        <span className="inline-flex items-center gap-1.5"><KeyRound className="h-4 w-4" /> {microsoft ? "Client secret" : "API key"}</span>
         <input
           type="password"
           autoComplete="off"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
-          placeholder={keyHint ? `Saved (ends in ${keyHint}). Type a new key to replace it.` : mailgun ? "Mailgun private API key" : "API key"}
+          placeholder={keyHint ? `Saved (ends in ${keyHint}). Type a new key to replace it.` : microsoft ? "Client secret value (not the secret ID)" : mailgun ? "Mailgun private API key" : "API key"}
           className={`${inputClass} mt-1.5`}
         />
-        <span className="mt-1 block text-xs font-normal text-admin-muted">Stored encrypted and never shown again. {mailgun ? "In Mailgun: Account settings → API keys." : ""}</span>
+        <span className="mt-1 block text-xs font-normal text-admin-muted">Stored encrypted and never shown again. {microsoft ? "In Entra: the app → Certificates & secrets → New client secret. Copy the Value. Secrets expire, so note the date and add a new one before then." : mailgun ? "In Mailgun: Account settings → API keys." : ""}</span>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold">
           Sender
-          <input value={v.from} onChange={(e) => set({ from: e.target.value })} placeholder="Life Helpers Initiative <news@mg.lhinigeria.org>" className={`${inputClass} mt-1.5`} />
+          <input value={v.from} onChange={(e) => set({ from: e.target.value })} placeholder={microsoft ? "Life Helpers Initiative <noreply@lhinigeria.org>" : "Life Helpers Initiative <news@mg.lhinigeria.org>"} className={`${inputClass} mt-1.5`} />
         </label>
         <label className="block text-sm font-semibold">
           Replies go to (optional)

@@ -7,6 +7,7 @@ import { AuthError, requireUser } from "@/lib/cms/auth";
 import { EMAIL_PROVIDERS, type EmailProviderId } from "@/lib/cms/schema";
 import { readSettings, readStore, writeSettings } from "@/lib/cms/store";
 import { saveApiKey } from "@/lib/email/config";
+import { GUID } from "@/lib/email/microsoft";
 import { sendEmail } from "@/lib/email/send";
 
 export interface SettingsResult {
@@ -38,6 +39,8 @@ export async function saveEmailSettingsAction(input: {
   provider: string;
   domain: string;
   region: string;
+  tenantId?: string;
+  clientId?: string;
   from: string;
   replyTo: string;
   /** Empty keeps the saved key. */
@@ -52,6 +55,9 @@ export async function saveEmailSettingsAction(input: {
     const from = String(input.from ?? "").trim().slice(0, 200);
     const replyTo = String(input.replyTo ?? "").trim().toLowerCase().slice(0, 200);
     const apiKey = String(input.apiKey ?? "").trim().slice(0, 300);
+    const tenantId = String(input.tenantId ?? "").trim().toLowerCase().slice(0, 36);
+    const clientId = String(input.clientId ?? "").trim().toLowerCase().slice(0, 36);
+    if ((tenantId && !GUID.test(tenantId)) || (clientId && !GUID.test(clientId))) return { ok: false, error: "Tenant ID and Client ID look like 8-4-4-4-12 letters and numbers, e.g. 1a2b3c4d-1234-5678-9abc-1234567890ab. Copy them from the app's Overview page in Microsoft Entra." };
     if (from && !validFrom(from)) return { ok: false, error: "Sender: use an address like news@mg.lhinigeria.org, or Life Helpers Initiative <news@mg.lhinigeria.org>." };
     if (replyTo && !EMAIL.test(replyTo)) return { ok: false, error: "Reply-to must be one email address." };
     if (provider === "mailgun" && domain && !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(domain)) return { ok: false, error: "Mailgun domain should look like mg.lhinigeria.org." };
@@ -70,8 +76,9 @@ export async function saveEmailSettingsAction(input: {
       if (!keyHint) return { ok: false, error: "Add the API key before switching email on." };
       if (!from) return { ok: false, error: "Add the sender address before switching email on." };
       if (provider === "mailgun" && !domain) return { ok: false, error: "Add the Mailgun sending domain before switching email on." };
+      if (provider === "microsoft365" && !(tenantId && clientId)) return { ok: false, error: "Add the Tenant ID and Client ID before switching email on." };
     }
-    await writeSettings({ ...current, email: { enabled, provider, domain, region: input.region === "eu" ? "eu" : "us", from, replyTo, keyHint } });
+    await writeSettings({ ...current, email: { enabled, provider, domain, region: input.region === "eu" ? "eu" : "us", tenantId, clientId, from, replyTo, keyHint } });
     await logActivity(user, `${enabled ? "switched email on" : "saved email settings (email off)"}${apiKey ? ", new API key" : ""}`, "Email & Pop-up", "/admin/email-settings");
     revalidatePath("/admin", "layout");
     return { ok: true, message: enabled ? "Saved. Email is on." : "Saved. Email is off: messages wait in the Outbox." };

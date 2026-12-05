@@ -7,6 +7,7 @@ import type { OutboxEmail } from "@/lib/cms/schema";
 import { readStore, updateStore } from "@/lib/cms/store";
 import type { EmailProviderId } from "@/lib/cms/schema";
 import { getEmailConfig, type EmailConfig } from "@/lib/email/config";
+import { sendWithMicrosoft } from "@/lib/email/microsoft";
 import { renderEmail, type EmailContent } from "@/lib/email/template";
 
 /**
@@ -162,6 +163,12 @@ async function sendViaProvider(config: EmailConfig, email: OutboxEmail) {
     },
   ];
 
+  if (provider === "microsoft365") {
+    return sendWithMicrosoft(
+      { tenantId: config.tenantId ?? "", clientId: config.clientId ?? "", clientSecret: key },
+      { fromAddress: sender.email, fromName: sender.name || undefined, to: email.to, subject: email.subject, html: email.html, replyTo },
+    );
+  }
   switch (provider) {
     case "mailgun": {
       const host = config.region === "eu" ? "https://api.eu.mailgun.net" : "https://api.mailgun.net";

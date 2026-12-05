@@ -14,16 +14,16 @@ export default async function EmailSettingsPage() {
     <>
       <PageHeader
         title="Email & Pop-up"
-        description="Connect the website to Mailgun so password resets, form alerts and newsletters are delivered, and choose whether visitors see the newsletter pop-up."
+        description="Connect the website to an email service (Microsoft 365, Mailgun and others) so certificates,  password resets, form alerts and newsletters are delivered, and choose whether visitors see the newsletter pop-up."
         site={[{ label: "Home page (pop-up)", href: "/" }]}
         breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Email & Pop-up" }]}
       />
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <EmailSettingsForm
-            initial={{ enabled: email.enabled, provider: email.provider, domain: email.domain, region: email.region, from: email.from, replyTo: email.replyTo }}
+            initial={{ enabled: email.enabled, provider: email.provider, domain: email.domain, region: email.region, tenantId: email.tenantId ?? "", clientId: email.clientId ?? "", from: email.from, replyTo: email.replyTo }}
             keyHint={email.keyHint}
-            status={active ? `Sending through ${active.provider}${active.source === "environment" ? " (set on the server)" : ""}.` : email.keyHint && !email.enabled ? "Email is switched off: messages wait in the Email Outbox." : "Not connected: messages wait in the Email Outbox."}
+            status={active ? `Sending through ${active.provider === "microsoft365" ? "Microsoft 365" : active.provider}${active.source === "environment" ? " (set on the server)" : ""}.` : email.keyHint && !email.enabled ? "Email is switched off: messages wait in the Email Outbox." : "Not connected: messages wait in the Email Outbox."}
             live={Boolean(active)}
           />
         </div>

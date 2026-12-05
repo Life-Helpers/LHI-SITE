@@ -18,6 +18,9 @@ export interface EmailConfig {
   /** Mailgun only. */
   domain?: string;
   region?: "us" | "eu";
+  /** Microsoft 365 only. */
+  tenantId?: string;
+  clientId?: string;
   source: "admin" | "environment";
 }
 
@@ -56,7 +59,10 @@ function fromEnvironment(): EmailConfig | null {
   if (!p || !EMAIL_PROVIDERS.includes(p) || !apiKey || !from) return null;
   const domain = process.env.MAILGUN_DOMAIN ?? "";
   if (p === "mailgun" && !domain) return null;
-  return { provider: p, apiKey, from, replyTo: process.env.EMAIL_REPLY_TO || undefined, domain, region: process.env.MAILGUN_REGION === "eu" ? "eu" : "us", source: "environment" };
+  const tenantId = process.env.MS_TENANT_ID ?? "";
+  const clientId = process.env.MS_CLIENT_ID ?? "";
+  if (p === "microsoft365" && !(tenantId && clientId)) return null;
+  return { provider: p, apiKey, from, replyTo: process.env.EMAIL_REPLY_TO || undefined, domain, region: process.env.MAILGUN_REGION === "eu" ? "eu" : "us", tenantId, clientId, source: "environment" };
 }
 
 /** The active configuration, or null when email is off or not set up (emails then wait in the Outbox). */
@@ -64,10 +70,10 @@ export async function getEmailConfig(): Promise<EmailConfig | null> {
   const { email } = await readSettings();
   // Once set up in the admin, its on/off switch decides, whatever the environment says.
   if (email.keyHint) {
-    if (!email.enabled || !email.from || (email.provider === "mailgun" && !email.domain)) return null;
+    if (!email.enabled || !email.from || (email.provider === "mailgun" && !email.domain) || (email.provider === "microsoft365" && !(email.tenantId && email.clientId))) return null;
     const apiKey = await loadApiKey();
     if (!apiKey) return null;
-    return { provider: email.provider, apiKey, from: email.from, replyTo: email.replyTo || undefined, domain: email.domain, region: email.region, source: "admin" };
+    return { provider: email.provider, apiKey, from: email.from, replyTo: email.replyTo || undefined, domain: email.domain, region: email.region, tenantId: email.tenantId, clientId: email.clientId, source: "admin" };
   }
   return fromEnvironment();
 }

@@ -941,6 +941,9 @@ export interface CmsSettings {
     domain: string;
     /** Mailgun account region. */
     region: "us" | "eu";
+    /** Microsoft 365: the directory (tenant) ID and application (client) ID of the app registration. The client secret is the API key. */
+    tenantId?: string;
+    clientId?: string;
     /** Sender, e.g. Life Helpers Initiative <news@mg.lhinigeria.org>. */
     from: string;
     replyTo: string;
@@ -949,7 +952,7 @@ export interface CmsSettings {
   };
 }
 
-export const EMAIL_PROVIDERS = ["mailgun", "resend", "sendgrid", "postmark", "brevo"] as const;
+export const EMAIL_PROVIDERS = ["microsoft365", "mailgun", "resend", "sendgrid", "postmark", "brevo"] as const;
 export type EmailProviderId = (typeof EMAIL_PROVIDERS)[number];
 
 export type SubmissionType =
