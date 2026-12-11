@@ -273,7 +273,7 @@ export const siteConfig = {
     pseaHotline: "+2342013309033",
     phone: "+2349133527427",
     phoneDisplay: "+234 913 352 7427",
-    phoneAlt: "+234 705 379 2865",
+    phoneAlt: "+234 913 352 7427",
     feedbackLine: "+234 201 330 9033",
   },
   operationalStates: [
