@@ -107,7 +107,7 @@ export function SettingsForm({ initial }: { initial: CmsSettings }) {
         <Row label="Main email" help="Footer, contact page, factsheets and legal pages.">
           <input type="email" value={s.contact.email} onChange={(e) => set("contact", "email", e.target.value)} className={inputClass} />
         </Row>
-        <Row label="Main phone" help="Written as it should appear, e.g. +234 909 504 9086.">
+        <Row label="Main phone" help="Written as it should appear, e.g. +234 913 352 7427.">
           <input value={s.contact.phone} onChange={(e) => set("contact", "phone", e.target.value)} className={inputClass} />
         </Row>
         <Row label="Feedback & PSEA helpline (WhatsApp / SMS)" help="The WhatsApp button, feedback page and radio page use this number.">
