@@ -81,6 +81,8 @@ export interface CmsJob {
 export interface CmsTender {
   /** False hides the download button on the site. Missing means allowed (older records). */
   allowDownload?: boolean;
+  /** True shows the response form on the request's page. Missing means off. */
+  onlineResponses?: boolean;
   id: string;
   title: string;
   summary: string;

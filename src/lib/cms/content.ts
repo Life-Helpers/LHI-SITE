@@ -126,7 +126,8 @@ export async function getTender(id: string) {
   const found = (await readStore("tenders")).find((t) => t.id === id && (t.status !== "draft" || drafts));
   if (!found) return undefined;
   const tender = withoutHiddenFile(found);
-  return { tender, open: tender.status === "open" && tender.deadline >= todayInLagos() };
+  const open = tender.status === "open" && tender.deadline >= todayInLagos();
+  return { tender, open, takingResponses: open && tender.onlineResponses === true };
 }
 
 /** Published radio episodes, featured first, then newest. */

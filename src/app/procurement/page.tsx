@@ -36,7 +36,7 @@ export default async function ProcurementPage() {
           </>
         }
         subtitle="Requests for quotation, tenders and vendor registration."
-        description="LHI buys goods, works and services for its projects across Nigeria. Open requests are listed below; submit your response online before the deadline."
+        description="LHI buys goods, works and services for its projects across Nigeria. Open requests are listed below; submit your response before the deadline, as each request explains."
         image={{ ...LHI_PHOTOS.kitDistribution, tag: "Field distribution" }}
       />
 

@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
   const found = await getTender(text(form, "tenderId", 120));
   if (!found) return NextResponse.json({ error: "This request no longer exists." }, { status: 404 });
   if (!found.open) return NextResponse.json({ error: "The deadline for this request has passed." }, { status: 410 });
+  if (!found.takingResponses) return NextResponse.json({ error: "Responses aren't taken on the website for this request." }, { status: 403 });
   const { tender } = found;
 
   const company = text(form, "company", 200);

@@ -518,6 +518,7 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
       { name: "deadline", label: "Submission deadline", type: "date", sidebar: true, required: true },
       { name: "document", label: "Solicitation pack (PDF)", type: "file", sidebar: true },
       { name: "allowDownload", label: "Visitors can download the file", type: "boolean", sidebar: true, help: "Untick to hide the download button on the site (the file stays in the admin)." },
+      { name: "onlineResponses", label: "Take responses on the website", type: "boolean", sidebar: true, help: "Off: the response form is hidden and vendors follow the submission instructions instead. On: vendors can submit their quotation on this page until the deadline." },
     ],
   },
   episodes: {

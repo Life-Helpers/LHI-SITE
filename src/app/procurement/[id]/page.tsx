@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function TenderPage({ params }: { params: Promise<{ id: string }> }) {
   const found = await getTender((await params).id);
   if (!found) notFound();
-  const { tender, open } = found;
+  const { tender, open, takingResponses } = found;
 
   const facts = [
     { icon: Hash, label: "Reference", value: tender.reference },
@@ -61,12 +61,12 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
             )}
             <section id="respond" className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8">
               <h2 className="font-serif-display text-2xl font-light text-foreground">Submit your response</h2>
-              {open ? (
+              {takingResponses ? (
                 <div className="mt-6">
                   <BidForm tenderId={tender.id} reference={tender.reference} />
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-muted-foreground">This request is no longer accepting responses.</p>
+                <p className="mt-3 text-sm text-muted-foreground">{open ? "Responses aren't taken on the website for this request. Please follow the submission instructions above." : "This request is no longer accepting responses."}</p>
               )}
             </section>
           </article>
