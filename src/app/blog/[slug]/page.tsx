@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+
+import { autolink } from "@/lib/autolink";
 import { ArrowLeft, Calendar, Clock, Tag, User } from "lucide-react";
 
 import { PostEngagement } from "@/components/blog/post-engagement";
@@ -70,7 +72,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         )}
 
         <div className="prose-post mt-10">
-          <ReactMarkdown>{post.content}</ReactMarkdown>
+          <ReactMarkdown>{autolink(post.content)}</ReactMarkdown>
         </div>
 
         {post.tags.length > 0 && (

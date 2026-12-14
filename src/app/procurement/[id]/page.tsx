@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+
+import { autolink } from "@/lib/autolink";
 import { ArrowLeft, CalendarClock, CheckCircle2, FileDown, Hash, MapPin, Package, Tag } from "lucide-react";
 
 import { formatDeadline } from "@/components/careers/listing-card";
@@ -45,7 +47,7 @@ export default async function TenderPage({ params }: { params: Promise<{ id: str
             )}
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">{tender.summary}</p>
             <div className="prose-post mt-8">
-              <ReactMarkdown>{tender.description}</ReactMarkdown>
+              <ReactMarkdown>{autolink(tender.description)}</ReactMarkdown>
             </div>
             {tender.requirements.length > 0 && (
               <section className="mt-10">

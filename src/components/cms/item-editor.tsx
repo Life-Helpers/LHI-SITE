@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+
+import { autolink } from "@/lib/autolink";
 import { Eye, CheckCircle2, ExternalLink, ImagePlus, Loader2, Paperclip, Save, Trash2, X } from "lucide-react";
 
 import { deleteItemAction, saveItemAction } from "@/app/admin/actions";
@@ -369,7 +371,7 @@ function MarkdownField({
         />
       ) : (
         <div className="prose-admin min-h-64 px-4 py-3 text-sm leading-relaxed">
-          <ReactMarkdown>{value || "_Nothing to preview._"}</ReactMarkdown>
+          <ReactMarkdown>{autolink(value || "_Nothing to preview._")}</ReactMarkdown>
         </div>
       )}
     </div>

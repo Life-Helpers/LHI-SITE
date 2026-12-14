@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+
+import { autolink } from "@/lib/autolink";
 import { ArrowLeft, Briefcase, CalendarClock, CheckCircle2, FileDown, Hash, MapPin, Users } from "lucide-react";
 
 import { ApplicationForm } from "@/components/careers/application-form";
@@ -41,7 +43,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">{job.summary}</p>
 
             <div className="prose-post mt-8">
-              <ReactMarkdown>{job.description}</ReactMarkdown>
+              <ReactMarkdown>{autolink(job.description)}</ReactMarkdown>
             </div>
 
             {job.requirements.length > 0 && (
