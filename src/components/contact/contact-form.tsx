@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { Turnstile, turnstileHeaders } from "@/components/forms/turnstile";
+import { CONTACT_DEPARTMENTS, CONTACT_OFFICES } from "@/lib/contact-options";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -136,12 +137,9 @@ export function ContactForm() {
             onChange={(e) => setFormData({ ...formData, department: e.target.value })}
             className="mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           >
-            <option value="General Inquiries">General Inquiries (official@lhinigeria.org)</option>
-            <option value="Partnerships & Grants">Partnerships & Grants</option>
-            <option value="Programs & Interventions">Programs & Field Interventions</option>
-            <option value="Feedback & Safeguarding">Feedback / PSEA Safeguarding</option>
-            <option value="Recruitment & Careers">Recruitment & Careers</option>
-            <option value="Disability Fund">Disability Fund Inquiries</option>
+            {CONTACT_DEPARTMENTS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
           </select>
         </div>
       </div>
@@ -156,10 +154,9 @@ export function ContactForm() {
           onChange={(e) => setFormData({ ...formData, officeLocation: e.target.value })}
           className="mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         >
-          <option value="Sokoto Headquarters">Sokoto Headquarters (Eastern Byepass)</option>
-          <option value="Abuja Liaison Office">Abuja Liaison Office (Gwarimpa)</option>
-          <option value="Maiduguri Field Office">Maiduguri Field Office (Damboa Road, Borno)</option>
-          <option value="Other Field State">Other State Field Office</option>
+          {CONTACT_OFFICES.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
         </select>
       </div>
 

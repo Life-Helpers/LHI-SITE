@@ -3,14 +3,15 @@ import { z } from "zod";
 
 import { addSubmission } from "@/lib/cms/submissions";
 import { checkSpam } from "@/lib/spam";
+import { CONTACT_DEPARTMENTS, CONTACT_OFFICES, values } from "@/lib/contact-options";
 import { formError } from "@/lib/validation";
 
 const contactSchema = z.object({
   fullName: z.string().trim().min(1, "Please enter your name.").max(120),
   email: z.string().trim().email("Please enter a valid email address."),
   phone: z.string().trim().max(40).optional(),
-  department: z.string().trim().max(120),
-  officeLocation: z.string().trim().max(120),
+  department: z.enum(values(CONTACT_DEPARTMENTS), { message: "Choose a department." }),
+  officeLocation: z.enum(values(CONTACT_OFFICES), { message: "Choose an office." }),
   message: z.string().trim().min(5, "Please enter a message.").max(5000),
   website: z.string().optional(),
 });

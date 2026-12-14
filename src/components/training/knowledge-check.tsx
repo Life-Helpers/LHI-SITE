@@ -30,7 +30,7 @@ export function KnowledgeCheck({
 
   const submit = () => {
     setSubmitted(true);
-    if (allCorrect) completeLesson(lessonId);
+    if (allCorrect) completeLesson(lessonId, answers as number[]);
   };
 
   // A lesson with no practice questions is completed by reading it.

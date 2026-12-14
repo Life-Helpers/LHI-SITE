@@ -32,12 +32,12 @@ export function useCourseProgress(courseId: string) {
   const update = useCallback((fn: (p: CourseProgress) => CourseProgress) => setProgress((prev) => fn(prev)), []);
 
   const completeLesson = useCallback(
-    async (lessonId: string) => {
+    async (lessonId: string, answers: number[] = []) => {
       setProgress((p) => (p.completed.includes(lessonId) ? p : { ...p, completed: [...p.completed, lessonId] }));
       const res = await fetch("/api/training/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId, lessonId }),
+        body: JSON.stringify({ courseId, lessonId, answers }),
       }).catch(() => null);
       const data = await res?.json().catch(() => null);
       if (data?.progress) setProgress(data.progress);

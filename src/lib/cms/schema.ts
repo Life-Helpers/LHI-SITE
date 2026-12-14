@@ -1138,6 +1138,8 @@ export interface LearnerCourseProgress {
   /** Final-assessment attempts and the latest score. */
   attempts?: number;
   lastScore?: number;
+  /** When each recent final-assessment attempt was made (the last day's), for the daily limit. */
+  attemptTimes?: string[];
   updatedAt?: string;
 }
 

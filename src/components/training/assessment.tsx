@@ -9,7 +9,7 @@ import { useCourseProgress } from "@/components/training/use-progress";
 
 type Result =
   | { passed: true; score: number; certificateId: string }
-  | { passed: false; score: number; passMark: number; incorrect: string[] };
+  | { passed: false; score: number; passMark: number; attemptsLeft: number };
 
 export function Assessment({
   courseId,
@@ -28,7 +28,7 @@ export function Assessment({
 }) {
   const { progress, loaded, update } = useCourseProgress(courseId);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [name, setName] = useState(learner.name);
+  const name = learner.name;
   const [organization, setOrganization] = useState(learner.organization ?? "");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
@@ -79,7 +79,7 @@ export function Assessment({
       const res = await fetch("/api/training/certificates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId, name, organization, answers }),
+        body: JSON.stringify({ courseId, organization, answers }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Submission failed.");
@@ -93,7 +93,6 @@ export function Assessment({
     }
   };
 
-  const incorrect = result && !result.passed ? new Set(result.incorrect) : new Set<string>();
 
   return (
     <form
@@ -111,8 +110,8 @@ export function Assessment({
               You scored {result.score}%. You need {result.passMark}% to earn your certificate.
             </p>
             <p className="mt-1 text-muted-foreground">
-              {result.incorrect.length} {result.incorrect.length === 1 ? "answer needs" : "answers need"} another look (highlighted below). Review
-              the lessons, then retake the assessment.
+              Review the lessons, then retake the assessment.{" "}
+              {result.attemptsLeft > 0 ? `You have ${result.attemptsLeft} more attempt${result.attemptsLeft === 1 ? "" : "s"} today.` : "You have used today's attempts: you can try again tomorrow."}
             </p>
             <button
               type="button"
@@ -131,7 +130,7 @@ export function Assessment({
 
       <ol className="space-y-6">
         {questions.map((q, qi) => (
-          <li key={q.id} className={`rounded-2xl border bg-card p-5 ${incorrect.has(q.id) ? "border-primary" : "border-border"}`}>
+          <li key={q.id} className="rounded-2xl border border-border bg-card p-5">
             <fieldset>
               <legend className="font-semibold text-foreground">
                 {qi + 1}. {q.prompt}
@@ -158,10 +157,11 @@ export function Assessment({
       <fieldset className="rounded-3xl border border-border bg-card p-6">
         <legend className="px-2 font-bold text-foreground">Your certificate details</legend>
         <div className="grid gap-4 sm:grid-cols-3">
-          <label className="text-sm font-medium text-foreground">
-            Full name (as on certificate)
-            <input required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="mt-1.5 block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-          </label>
+          <div className="text-sm font-medium text-foreground">
+            Name on the certificate
+            <p className="mt-1.5 truncate rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">{name}</p>
+            <p className="mt-1 text-xs font-normal text-muted-foreground">The name on your account. To correct it, contact LHI.</p>
+          </div>
           <div className="text-sm font-medium text-foreground">
             Email (your account)
             <p className="mt-1.5 truncate rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">{learner.email}</p>

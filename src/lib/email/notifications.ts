@@ -9,7 +9,11 @@ import { readSecret, readSettings } from "@/lib/cms/store";
 import { sendEmail } from "@/lib/email/send";
 import { absoluteUrl } from "@/lib/email/template";
 
-const firstName = (name: string) => (name.includes("@") ? "" : name.trim().split(/\s+/)[0] ?? "");
+// Only something that looks like a first name: no links, emails or other text a stranger could plant in our reply.
+const firstName = (name: string) => {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return /^\p{L}[\p{L}'’.-]{0,29}$/u.test(first) ? first : "";
+};
 const greet = (name: string) => (firstName(name) ? `Hello ${firstName(name)},` : "Hello,");
 
 /** Signed unsubscribe link, so nobody can unsubscribe someone else. */
@@ -24,11 +28,11 @@ export async function unsubscribeUrl(email: string) {
 }
 
 const ACKNOWLEDGEMENTS: Record<SubmissionType, (s: Submission) => { subject: string; heading: string; paragraphs: string[] }> = {
-  contact: (s) => ({
+  contact: () => ({
     subject: "We've received your message",
     heading: "Thank you for contacting us.",
     paragraphs: [
-      `Your message about "${s.subject}" has reached the ${siteConfig.shortName} team. We will reply as soon as we can.`,
+      `Your message has reached the ${siteConfig.shortName} team. We will reply as soon as we can.`,
       `To report a safeguarding concern confidentially, please email ${siteConfig.contact.pseaEmail} or call ${siteConfig.contact.feedbackLine} instead of replying to this email.`,
     ],
   }),
@@ -39,10 +43,10 @@ const ACKNOWLEDGEMENTS: Record<SubmissionType, (s: Submission) => { subject: str
       "We have received your volunteer application. Our team will review it and contact you when there is a suitable opportunity near you.",
     ],
   }),
-  "consortium-eoi": (s) => ({
+  "consortium-eoi": () => ({
     subject: "Your partnership request has been received",
     heading: "Thank you for reaching out to partner with us.",
-    paragraphs: [`We have received your request (${s.subject}). Our partnerships team will review it and respond.`],
+    paragraphs: ["We have received your partnership request. Our partnerships team will review it and respond."],
   }),
   "job-application": (s) => ({
     subject: `Application received: ${s.subject.replace(/^Application:\s*/, "")}`,
